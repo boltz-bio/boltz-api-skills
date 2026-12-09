@@ -30,16 +30,21 @@ find "$DIST" -maxdepth 1 -type f -name '*.zip' -delete
 find "$DIST" -maxdepth 1 -type f -name '*.mcpb' -delete
 
 copy_surface_tree() {
-  local surface="$1" stage_dir="$2"
+  local surface="$1" stage_dir="$2" keep_readme="${3:-}"
+  local -a excludes=(
+    --exclude='.DS_Store'
+    --exclude='__pycache__'
+    --exclude='*.py[cod]'
+    --exclude='.gitkeep'
+    --exclude='DESIGN.md'
+    --exclude='GOTCHAS.md'
+    --exclude='GENERATED.md'
+  )
+  if [[ "$keep_readme" != "keep-readme" ]]; then
+    excludes+=(--exclude='README.md')
+  fi
   rsync -aL \
-    --exclude='.DS_Store' \
-    --exclude='__pycache__' \
-    --exclude='*.py[cod]' \
-    --exclude='.gitkeep' \
-    --exclude='README.md' \
-    --exclude='DESIGN.md' \
-    --exclude='GOTCHAS.md' \
-    --exclude='GENERATED.md' \
+    "${excludes[@]}" \
     "$REPO_ROOT/surfaces/$surface/" "$stage_dir/"
 }
 
@@ -50,7 +55,7 @@ zip_stage_dir() {
 }
 
 pack_cli_plugin() {
-  local surface="$1" manifest_path="$2" output_name="${3:-$1}"
+  local surface="$1" manifest_path="$2" output_name="${3:-$1}" keep_readme="${4:-}"
   local version
   version=$(jq -r .version "$REPO_ROOT/surfaces/$surface/$manifest_path")
   local out="$DIST/${output_name}-${version}.zip"
@@ -58,29 +63,7 @@ pack_cli_plugin() {
 
   echo "Packing $surface (v$version)..."
   mkdir -p "$stage_dir"
-  copy_surface_tree "$surface" "$stage_dir"
-  zip_stage_dir "$stage_dir" "$out"
-  echo "  → $out"
-}
-
-pack_antigravity_plugin() {
-  local source="$REPO_ROOT/surfaces/antigravity"
-  local version out stage_dir
-  version="$(jq -r .version "$source/plugin.json")"
-  out="$DIST/boltz-antigravity-${version}.zip"
-  stage_dir="$TMP_ROOT/boltz-antigravity"
-
-  echo "Packing boltz-antigravity (v$version)..."
-  mkdir -p "$stage_dir"
-  rsync -aL \
-    --exclude='.DS_Store' \
-    --exclude='__pycache__' \
-    --exclude='*.py[cod]' \
-    --exclude='.gitkeep' \
-    --exclude='DESIGN.md' \
-    --exclude='GOTCHAS.md' \
-    --exclude='GENERATED.md' \
-    "$source/" "$stage_dir/"
+  copy_surface_tree "$surface" "$stage_dir" "$keep_readme"
   zip_stage_dir "$stage_dir" "$out"
   echo "  → $out"
 }
@@ -128,7 +111,7 @@ codex_plugin_name="$(jq -r .name "$REPO_ROOT/surfaces/codex-cli/.codex-plugin/pl
 
 pack_cli_plugin claude-code-cli ".claude-plugin/plugin.json"
 pack_cli_plugin codex-cli       ".codex-plugin/plugin.json" "$codex_plugin_name"
-pack_antigravity_plugin
+pack_cli_plugin antigravity     "plugin.json"               "boltz-antigravity" keep-readme
 pack_gemini_extension
 pack_mcpb_plugin
 

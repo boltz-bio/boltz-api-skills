@@ -8,6 +8,8 @@ import { promisify } from "node:util";
 import { parse } from "yaml";
 import { assertSameSkills, filesIn, repoRoot, skillsRoot } from "./distribution-helpers.mjs";
 
+const readJson = async (file) => JSON.parse(await readFile(path.join(repoRoot, file), "utf8"));
+
 test("public skill metadata follows the Agent Skills specification", async () => {
   for (const directory of await readdir(skillsRoot)) {
     const markdown = await readFile(path.join(skillsRoot, directory, "SKILL.md"), "utf8");
@@ -67,7 +69,6 @@ test("generated marketplace and MCPB packages contain the complete canonical ski
 });
 
 test("official Claude and Codex marketplace identities and metadata are preserved", async () => {
-  const readJson = async (file) => JSON.parse(await readFile(path.join(repoRoot, file), "utf8"));
   const marketplace = await readJson(".claude-plugin/marketplace.json");
   const claudeEntry = marketplace.plugins.find((plugin) => plugin.name === "boltz");
   assert.ok(claudeEntry, "The official Claude marketplace entry must remain available");
@@ -83,8 +84,8 @@ test("official Claude and Codex marketplace identities and metadata are preserve
   }
 });
 
+// Enforces the Antigravity Marketplace manifest/README/rules contract in CI alongside local `agy plugin validate --strict`.
 test("Antigravity Marketplace plugin manifest and assets satisfy schema requirements", async () => {
-  const readJson = async (file) => JSON.parse(await readFile(path.join(repoRoot, file), "utf8"));
   const sourceManifest = await readJson("surfaces/antigravity/plugin.json");
   const generatedManifest = await readJson("plugins/boltz-antigravity/plugin.json");
   assert.deepEqual(generatedManifest, sourceManifest);
@@ -94,9 +95,8 @@ test("Antigravity Marketplace plugin manifest and assets satisfy schema requirem
   assert.ok(generatedManifest.displayName.trim().length > 0);
   assert.equal(typeof generatedManifest.description, "string");
   assert.ok(generatedManifest.description.trim().length > 0);
-  assert.match(generatedManifest.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/);
+  assert.match(generatedManifest.version, /^\d+\.\d+\.\d+$/);
   assert.equal(typeof generatedManifest.logo, "string");
-  await access(path.join(repoRoot, "surfaces/antigravity", generatedManifest.logo));
   await access(path.join(repoRoot, "plugins/boltz-antigravity", generatedManifest.logo));
   assert.ok(Array.isArray(generatedManifest.suggestedPrompts));
   assert.ok(generatedManifest.suggestedPrompts.length >= 1 && generatedManifest.suggestedPrompts.length <= 3,
@@ -107,9 +107,7 @@ test("Antigravity Marketplace plugin manifest and assets satisfy schema requirem
   }
   assert.equal(typeof generatedManifest.author?.name, "string");
   assert.ok(generatedManifest.author.name.trim().length > 0);
-  await access(path.join(repoRoot, "surfaces/antigravity/rules/AGENTS.md"));
   await access(path.join(repoRoot, "plugins/boltz-antigravity/rules/AGENTS.md"));
-  await access(path.join(repoRoot, "surfaces/antigravity/README.md"));
   await access(path.join(repoRoot, "plugins/boltz-antigravity/README.md"));
 });
 
