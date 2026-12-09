@@ -1,0 +1,33 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "boltz",
+  "displayName": "Boltz",
+  "version": "0.1.0",
+  "description": "Predict biomolecular structures, screen small-molecule and protein libraries, estimate ADME properties, and design binders via the Boltz API.",
+  "logo": "assets/logo.png",
+  "suggestedPrompts": [
+    "Predict EGFR L858R binding to osimertinib",
+    "Design nanobodies for a SARS-CoV-2 RBD epitope",
+    "Design selective JAK2 small-molecule binders"
+  ],
+  "author": {
+    "name": "Boltz",
+    "email": "support@boltz.bio",
+    "url": "https://boltz.bio"
+  },
+  "homepage": "https://boltz.bio",
+  "repository": "https://github.com/boltz-bio/boltz-api-skills",
+  "license": "MIT",
+  "keywords": [
+    "boltz",
+    "boltz-api",
+    "computational-biology",
+    "protein-design",
+    "protein-screening",
+    "small-molecule-design",
+    "virtual-screening",
+    "structure-prediction",
+    "molecular-modeling",
+    "drug-discovery"
+  ]
+}

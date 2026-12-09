@@ -11,6 +11,7 @@ try {
   for (const [surface, manifestFile, artifactName, extension] of [
     ["claude-code-cli", ".claude-plugin/plugin.json", "claude-code-cli", "zip"],
     ["codex-cli", ".codex-plugin/plugin.json", "boltz-api-cli", "zip"],
+    ["antigravity", "plugin.json", "boltz-antigravity", "zip"],
     ["gemini-cli", "gemini-extension.json", "boltz-gemini-cli", "zip"],
     ["mcpb", "manifest.json", "boltz-mcpb", "mcpb"]
   ]) {
@@ -23,6 +24,11 @@ try {
     assert.deepEqual(packagedManifest, manifest);
     if (surface === "codex-cli") {
       assert.ok((await readFile(path.join(extracted, "assets/app-icon.png"))).length > 0);
+    }
+    if (surface === "antigravity") {
+      assert.ok((await readFile(path.join(extracted, "README.md"))).length > 0);
+      assert.ok((await readFile(path.join(extracted, "rules/AGENTS.md"))).length > 0);
+      assert.ok((await readFile(path.join(extracted, manifest.logo))).length > 0);
     }
     if (surface === "gemini-cli") {
       assert.ok((await readFile(path.join(extracted, "GEMINI.md"))).length > 0);

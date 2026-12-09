@@ -1,7 +1,7 @@
 name: Auto-bump surface versions
 
 # Monorepo release entrypoint for installable surfaces hosted from this repo.
-# When shared CLI skill source or Claude/Codex surface source changes on main,
+# When shared CLI skill source or Claude/Codex/Antigravity surface source changes on main,
 # open one version-bump PR for the affected surfaces. Merging that PR triggers
 # surface-release.yml, which creates per-surface GitHub Releases.
 #
@@ -15,9 +15,11 @@ on:
       - 'skills/**'
       - 'surfaces/claude-code-cli/**'
       - 'surfaces/codex-cli/**'
+      - 'surfaces/antigravity/**'
       - 'scripts/generate-surfaces.sh'
       - 'scripts/sync-claude-marketplace-plugin.sh'
       - 'scripts/sync-codex-openai-plugin.sh'
+      - 'scripts/sync-antigravity-plugin.sh'
   workflow_dispatch:
     inputs:
       surfaces:
@@ -69,6 +71,7 @@ jobs:
             case "$1" in
               claude|claude-code-cli|claude-code-plugin) selected[claude]=1 ;;
               codex|codex-cli|codex-plugin|boltz-api-cli) selected[codex]=1 ;;
+              antigravity|antigravity-plugin|boltz-antigravity) selected[antigravity]=1 ;;
               ""|auto) ;;
               *) echo "Unknown surface: $1" >&2; exit 1 ;;
             esac
@@ -92,10 +95,12 @@ jobs:
                 skills/*)
                   add_surface claude
                   add_surface codex
+                  add_surface antigravity
                   ;;
                 scripts/generate-surfaces.sh)
                   add_surface claude
                   add_surface codex
+                  add_surface antigravity
                   ;;
                 surfaces/claude-code-cli/*|scripts/sync-claude-marketplace-plugin.sh)
                   add_surface claude
@@ -103,12 +108,15 @@ jobs:
                 surfaces/codex-cli/*|scripts/sync-codex-openai-plugin.sh)
                   add_surface codex
                   ;;
+                surfaces/antigravity/*|scripts/sync-antigravity-plugin.sh)
+                  add_surface antigravity
+                  ;;
               esac
             done < changed.txt
           fi
 
           if [[ "${#selected[@]}" -eq 0 ]]; then
-            echo "No releasable Claude/Codex surface changes detected."
+            echo "No releasable Claude/Codex/Antigravity surface changes detected."
             echo "count=0" >> "$GITHUB_OUTPUT"
             echo "surfaces=" >> "$GITHUB_OUTPUT"
             exit 0
@@ -158,6 +166,7 @@ jobs:
             case "$surface" in
               claude) update_manifest "Claude Code" "surfaces/claude-code-cli/.claude-plugin/plugin.json" ;;
               codex) update_manifest "Codex" "surfaces/codex-cli/.codex-plugin/plugin.json" ;;
+              antigravity) update_manifest "Antigravity" "surfaces/antigravity/plugin.json" ;;
               *) echo "Unknown surface: $surface" >&2; exit 1 ;;
             esac
           done
@@ -193,7 +202,8 @@ jobs:
           git checkout -B "$branch"
           git add surfaces/claude-code-cli/.claude-plugin/plugin.json \
                   surfaces/codex-cli/.codex-plugin/plugin.json \
-                  plugins/boltz plugins/boltz-api-cli
+                  surfaces/antigravity/plugin.json \
+                  plugins/boltz plugins/boltz-api-cli plugins/boltz-antigravity
 
           commit_msg=$(printf '%s\n\n%s\n\n%s\n' \
             "$title" \

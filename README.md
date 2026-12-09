@@ -9,10 +9,10 @@ create inputs, estimate cost, submit jobs, and download results.
 
 ## Supported agents
 
-For Codex and Claude Code, use the official marketplace plugins. Gemini CLI
+For Codex, Claude Code, and Google Antigravity, use the official marketplace plugins. Gemini CLI
 has a native extension, and Claude Desktop uses the MCPB server.
 [Vercel Skills](https://github.com/vercel-labs/skills) provides an additional
-way to install the shared skills in Antigravity and other supported agents,
+way to install the shared skills in other supported agents,
 or in environments where you prefer a direct skill installation.
 
 ## Skills
@@ -116,6 +116,17 @@ npx skills update boltz-cli-setup boltz-protein-design --project
 ```
 
 Use your agent's plugin manager to update marketplace installations.
+
+### Antigravity
+
+Install the Boltz plugin from the Antigravity Marketplace, or directly from this
+repository's generated plugin directory (`plugins/boltz-antigravity`):
+
+```sh
+agy plugin install https://github.com/boltz-bio/boltz-api-skills/tree/main/plugins/boltz-antigravity
+```
+
+See the [Antigravity plugin guide](surfaces/antigravity/README.md) for details.
 
 ### Gemini extension
 

@@ -44,6 +44,11 @@ Hazards that apply everywhere:
 - Non-blocking command: Gemini CLI documents shell backgrounding. Call `run_shell_command` with `&` appended to the command. Do not pass an `is_background` argument; the tool does not accept one.
 - Follow-up scheduling: none. Report the `download-status` command.
 
+### Antigravity
+
+- Non-blocking command: run `boltz-api download-results ...` via `run_command` with a short wait so the command continues as a managed background task and notifies automatically on completion. Do not append shell `&`, `nohup`, `setsid`, or `disown`.
+- Follow-up scheduling: automatic completion notification is built in. Report the job ID, run name, output directory, and the `download-status` command without polling in a loop; use `boltz-api --format json download-status --name "<run-name>" --root-dir "<absolute-root>"` for local checkpoint checks before remote API calls.
+
 ### Claude Desktop (Boltz MCP bundle)
 
 - The Boltz MCP server launches and tracks downloads itself. Use its `boltz_job_status` and `boltz_download_results` tools instead of a shell. The skill text is bundled as guidance only.

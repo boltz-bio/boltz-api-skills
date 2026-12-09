@@ -8,6 +8,8 @@ import { promisify } from "node:util";
 import { parse } from "yaml";
 import { assertSameSkills, filesIn, repoRoot, skillsRoot } from "./distribution-helpers.mjs";
 
+const readJson = async (file) => JSON.parse(await readFile(path.join(repoRoot, file), "utf8"));
+
 test("public skill metadata follows the Agent Skills specification", async () => {
   for (const directory of await readdir(skillsRoot)) {
     const markdown = await readFile(path.join(skillsRoot, directory, "SKILL.md"), "utf8");
@@ -50,19 +52,23 @@ test("canonical skills contain their referenced documents and agent metadata", a
 });
 
 test("CLI compatibility wrappers share the canonical skill tree", async () => {
-  for (const surface of ["claude-code-cli", "codex-cli", "gemini-cli"]) {
+  for (const surface of ["claude-code-cli", "codex-cli", "gemini-cli", "antigravity"]) {
     assert.equal(await realpath(path.join(repoRoot, "surfaces", surface, "skills")), await realpath(skillsRoot));
   }
 });
 
 test("generated marketplace and MCPB packages contain the complete canonical skills", async () => {
-  for (const directory of ["plugins/boltz/skills", "plugins/boltz-api-cli/skills", "plugins/boltz-mcpb/guidance/skills"]) {
+  for (const directory of [
+    "plugins/boltz/skills",
+    "plugins/boltz-api-cli/skills",
+    "plugins/boltz-antigravity/skills",
+    "plugins/boltz-mcpb/guidance/skills"
+  ]) {
     await assertSameSkills(path.join(repoRoot, directory));
   }
 });
 
 test("official Claude and Codex marketplace identities and metadata are preserved", async () => {
-  const readJson = async (file) => JSON.parse(await readFile(path.join(repoRoot, file), "utf8"));
   const marketplace = await readJson(".claude-plugin/marketplace.json");
   const claudeEntry = marketplace.plugins.find((plugin) => plugin.name === "boltz");
   assert.ok(claudeEntry, "The official Claude marketplace entry must remain available");
@@ -76,6 +82,33 @@ test("official Claude and Codex marketplace identities and metadata are preserve
   for (const field of ["composerIcon", "logo"]) {
     await access(path.join(repoRoot, "plugins/boltz-api-cli", codex.interface[field]));
   }
+});
+
+// Enforces the Antigravity Marketplace manifest/README/rules contract in CI alongside local `agy plugin validate --strict`.
+test("Antigravity Marketplace plugin manifest and assets satisfy schema requirements", async () => {
+  const sourceManifest = await readJson("surfaces/antigravity/plugin.json");
+  const generatedManifest = await readJson("plugins/boltz-antigravity/plugin.json");
+  assert.deepEqual(generatedManifest, sourceManifest);
+  assert.match(generatedManifest.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.ok(!generatedManifest.name.startsWith("antigravity-"), "Antigravity plugin name must not use antigravity- prefix");
+  assert.equal(typeof generatedManifest.displayName, "string");
+  assert.ok(generatedManifest.displayName.trim().length > 0);
+  assert.equal(typeof generatedManifest.description, "string");
+  assert.ok(generatedManifest.description.trim().length > 0);
+  assert.match(generatedManifest.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(typeof generatedManifest.logo, "string");
+  await access(path.join(repoRoot, "plugins/boltz-antigravity", generatedManifest.logo));
+  assert.ok(Array.isArray(generatedManifest.suggestedPrompts));
+  assert.ok(generatedManifest.suggestedPrompts.length >= 1 && generatedManifest.suggestedPrompts.length <= 3,
+    "Antigravity plugin suggestedPrompts must have 1 to 3 entries");
+  for (const prompt of generatedManifest.suggestedPrompts) {
+    assert.equal(typeof prompt, "string");
+    assert.ok(prompt.trim().length > 0);
+  }
+  assert.equal(typeof generatedManifest.author?.name, "string");
+  assert.ok(generatedManifest.author.name.trim().length > 0);
+  await access(path.join(repoRoot, "plugins/boltz-antigravity/rules/AGENTS.md"));
+  await access(path.join(repoRoot, "plugins/boltz-antigravity/README.md"));
 });
 
 test("generation repairs stale files even when size and timestamps match", async (t) => {
