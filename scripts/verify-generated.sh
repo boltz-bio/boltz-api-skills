@@ -12,7 +12,7 @@ trap 'rm -rf "$TMP_ROOT"' EXIT
 "$SCRIPT_DIR/generate-surfaces.sh" "$TMP_ROOT"
 
 stale=0
-for plugin in boltz boltz-api-cli boltz-mcpb; do
+for plugin in boltz boltz-api-cli boltz-antigravity boltz-mcpb; do
   if ! diff -qr -x node_modules -x __pycache__ -x '*.pyc' -x .DS_Store \
     "$REPO_ROOT/plugins/$plugin" "$TMP_ROOT/$plugin"; then
     stale=1

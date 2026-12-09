@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package the Claude Code, Codex CLI, Gemini CLI, and MCPB plugin surfaces for release.
+# Package the Claude Code, Codex CLI, Antigravity, Gemini CLI, and MCPB plugin surfaces for release.
 # Surface contents are staged through a dereferenced copy so published archives
 # are self-contained and do not depend on repo-relative symlinks resolving after
 # extraction.
@@ -9,6 +9,7 @@
 # Produces:
 #   dist/claude-code-cli-<version>.zip
 #   dist/<codex-plugin-name>-<version>.zip
+#   dist/boltz-antigravity-<version>.zip
 #   dist/<gemini-extension-name>-<version>.zip
 #   dist/boltz-mcpb-<version>.mcpb
 
@@ -62,6 +63,28 @@ pack_cli_plugin() {
   echo "  → $out"
 }
 
+pack_antigravity_plugin() {
+  local source="$REPO_ROOT/surfaces/antigravity"
+  local version out stage_dir
+  version="$(jq -r .version "$source/plugin.json")"
+  out="$DIST/boltz-antigravity-${version}.zip"
+  stage_dir="$TMP_ROOT/boltz-antigravity"
+
+  echo "Packing boltz-antigravity (v$version)..."
+  mkdir -p "$stage_dir"
+  rsync -aL \
+    --exclude='.DS_Store' \
+    --exclude='__pycache__' \
+    --exclude='*.py[cod]' \
+    --exclude='.gitkeep' \
+    --exclude='DESIGN.md' \
+    --exclude='GOTCHAS.md' \
+    --exclude='GENERATED.md' \
+    "$source/" "$stage_dir/"
+  zip_stage_dir "$stage_dir" "$out"
+  echo "  → $out"
+}
+
 pack_gemini_extension() {
   local source="$REPO_ROOT/surfaces/gemini-cli"
   local name version out stage_dir
@@ -105,6 +128,7 @@ codex_plugin_name="$(jq -r .name "$REPO_ROOT/surfaces/codex-cli/.codex-plugin/pl
 
 pack_cli_plugin claude-code-cli ".claude-plugin/plugin.json"
 pack_cli_plugin codex-cli       ".codex-plugin/plugin.json" "$codex_plugin_name"
+pack_antigravity_plugin
 pack_gemini_extension
 pack_mcpb_plugin
 

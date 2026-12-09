@@ -10,6 +10,7 @@ before generated marketplace packages.
 | `skills/<name>/` | Public skill, references, scripts, and `agents/openai.yaml` | Yes |
 | `surfaces/claude-code-cli/` | Claude marketplace wrapper | Yes, except its `skills` link |
 | `surfaces/codex-cli/` | Codex marketplace wrapper and plugin assets | Yes, except its `skills` link |
+| `surfaces/antigravity/` | Antigravity marketplace wrapper, rule, and plugin assets | Yes, except its `skills` link |
 | `surfaces/gemini-cli/` | Gemini extension and context | Yes, except its `skills` link |
 | `surfaces/mcpb/` | Claude Desktop MCP server | Yes |
 | `surfaces/partner-cli-skills/` | Partner bundle with distinct host-managed policies | Yes |
@@ -38,7 +39,7 @@ context files such as `surfaces/gemini-cli/GEMINI.md` and the MCPB server
 instructions may add host detail for their own package. Before merging a change
 to that guidance, run the affected runtimes through `benchmarks/`.
 
-The three CLI wrappers each have one `skills` symlink to the canonical tree.
+The CLI wrappers each have one `skills` symlink to the canonical tree.
 `scripts/generate-surfaces.sh` dereferences those links for marketplace caches.
 The MCPB generator copies the tree into `guidance/skills/`, including each
 skill's references. The development MCP server reads `skills/` directly.
@@ -100,9 +101,16 @@ For Gemini extension development:
 gemini extensions link ./surfaces/gemini-cli
 ```
 
+For Antigravity plugin validation and local installation:
+
+```sh
+agy plugin validate --strict plugins/boltz-antigravity
+agy plugin install ./plugins/boltz-antigravity
+```
+
 ## Generated Files
 
-Do not edit `plugins/boltz/`, `plugins/boltz-api-cli/`, or
+Do not edit `plugins/boltz/`, `plugins/boltz-api-cli/`, `plugins/boltz-antigravity/`, or
 `plugins/boltz-mcpb/` directly. CI generates temporary copies and fails if their
 contents differ from the committed copies. Verification does not modify the
 working tree. A branch push workflow also regenerates them and commits the
@@ -113,7 +121,7 @@ generated result back to development branches when needed.
 Build the distributable artifacts:
 
 ```bash
-./scripts/package-plugins.sh   # writes Claude/Codex/Gemini zips and
+./scripts/package-plugins.sh   # writes Claude/Codex/Antigravity/Gemini zips and
                                # boltz-mcpb-<version>.mcpb into dist/
 npm run test:packages          # checks every skill and loads packaged MCP guidance
 ```
@@ -123,10 +131,10 @@ attaches the artifacts to the GitHub Release.
 
 ### Monorepo surface releases
 
-Claude Code and Codex use monorepo-native per-surface releases:
+Claude Code, Codex, and Antigravity use monorepo-native per-surface releases:
 
 1. A source change lands on `main` under shared CLI skill source
-   (`skills/`) or under a Claude/Codex surface.
+   (`skills/`) or under a Claude/Codex/Antigravity surface.
 2. `.github/workflows/surface-auto-bump.yml` opens a release-bump PR using the
    existing `boltz-mcpb-publisher` GitHub App token.
 3. The bump PR updates the affected surface manifest version(s), runs
@@ -138,6 +146,7 @@ Claude Code and Codex use monorepo-native per-surface releases:
 |---|---|---|---|
 | Claude Code plugin | `surfaces/claude-code-cli/.claude-plugin/plugin.json` | `dist/claude-code-cli-<version>.zip` | `claude-code-plugin/v<version>` |
 | Codex plugin | `surfaces/codex-cli/.codex-plugin/plugin.json` | `dist/boltz-api-cli-<version>.zip` | `codex-plugin/v<version>` |
+| Antigravity plugin | `surfaces/antigravity/plugin.json` | `dist/boltz-antigravity-<version>.zip` | `antigravity-plugin/v<version>` |
 
 Use workflow dispatch on `surface-auto-bump.yml` for manual patch/minor/major
 bumps, or on `surface-release.yml` to recreate a release for the current

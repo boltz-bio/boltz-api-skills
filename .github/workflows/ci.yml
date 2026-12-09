@@ -31,6 +31,10 @@ jobs:
         run: |
           jq empty surfaces/codex-cli/.codex-plugin/plugin.json
           jq empty plugins/boltz-api-cli/.codex-plugin/plugin.json
+      - name: JSON syntax for Antigravity plugins
+        run: |
+          jq empty surfaces/antigravity/plugin.json
+          jq empty plugins/boltz-antigravity/plugin.json
       - name: JSON syntax for Gemini extensions
         run: |
           jq empty surfaces/gemini-cli/gemini-extension.json
